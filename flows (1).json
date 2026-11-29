@@ -1,0 +1,584 @@
+[
+    {
+        "id": "94f789ea6c2bab70",
+        "type": "tab",
+        "label": "Challenge IoT Level 1-3",
+        "disabled": false,
+        "info": "ESP32 + Wokwi + EMQX + Node-RED"
+    },
+    {
+        "id": "1ddbdd656359bafd",
+        "type": "mqtt in",
+        "z": "94f789ea6c2bab70",
+        "name": "Terima Suhu DHT22",
+        "topic": "iot/2410020165/sensor/suhu",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "d496d4327e41f6df",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "50df021667fcbca0"
+            ]
+        ]
+    },
+    {
+        "id": "50df021667fcbca0",
+        "type": "function",
+        "z": "94f789ea6c2bab70",
+        "name": "Proses Suhu",
+        "func": "let suhu = Number(msg.payload);\nif (isNaN(suhu)) return null;\nlet m = {payload: suhu};\nlet alarm = {payload: suhu > 35 ? 'PERINGATAN! SUHU TINGGI: ' + suhu + ' °C' : 'Suhu Normal: ' + suhu + ' °C'};\nreturn [m, alarm, {payload:suhu}];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 80,
+        "wires": [
+            [
+                "779f27be0eb15546",
+                "a9165a3f17343aa3"
+            ],
+            [
+                "e7595c9da12c5f46"
+            ],
+            [
+                "43c2d1bc5ad3ff68"
+            ]
+        ]
+    },
+    {
+        "id": "779f27be0eb15546",
+        "type": "ui_gauge",
+        "z": "94f789ea6c2bab70",
+        "name": "Gauge Suhu",
+        "group": "fe158ee1a40bc764",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Monitoring Suhu DHT22",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": 35,
+        "seg2": 40,
+        "diff": false,
+        "className": "",
+        "x": 620,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "e7595c9da12c5f46",
+        "type": "ui_text",
+        "z": "94f789ea6c2bab70",
+        "group": "fe158ee1a40bc764",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "name": "Peringatan Suhu",
+        "label": "Peringatan Suhu",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 620,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "a9165a3f17343aa3",
+        "type": "debug",
+        "z": "94f789ea6c2bab70",
+        "name": "Debug Suhu",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "43c2d1bc5ad3ff68",
+        "type": "function",
+        "z": "94f789ea6c2bab70",
+        "name": "Logika AUTO",
+        "func": "let mode = flow.get('mode') || 'AUTO';\nif (mode !== 'AUTO') return null;\nlet panas = Number(msg.payload) > 35;\nreturn [{payload: panas ? 'ON' : 'OFF'}, {payload: panas ? 90 : 0}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 240,
+        "wires": [
+            [
+                "f2cd6f878167e70c"
+            ],
+            [
+                "563d260909670c4b"
+            ]
+        ]
+    },
+    {
+        "id": "7727f6ed8b1c36ac",
+        "type": "ui_switch",
+        "z": "94f789ea6c2bab70",
+        "name": "Kontrol LED",
+        "label": "LED ON / OFF",
+        "tooltip": "Kontrol LED ESP32",
+        "group": "59754d45b3d3fd13",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "decouple": "false",
+        "topic": "",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": true,
+        "className": "",
+        "x": 160,
+        "y": 300,
+        "wires": [
+            [
+                "f2a378d299e109de"
+            ]
+        ]
+    },
+    {
+        "id": "f2a378d299e109de",
+        "type": "mqtt out",
+        "z": "94f789ea6c2bab70",
+        "name": "Kirim LED",
+        "topic": "iot/2410020165/aktuator/pwm",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "d496d4327e41f6df",
+        "x": 430,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "1c799b1f49de0a97",
+        "type": "ui_slider",
+        "z": "94f789ea6c2bab70",
+        "name": "Kontrol PWM",
+        "label": "Kecerahan LED PWM",
+        "tooltip": "0 = Mati, 255 = Terang",
+        "group": "59754d45b3d3fd13",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "",
+        "topicType": "str",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "className": "",
+        "x": 170,
+        "y": 360,
+        "wires": [
+            [
+                "7518d1c7e9c4cfc3"
+            ]
+        ]
+    },
+    {
+        "id": "7518d1c7e9c4cfc3",
+        "type": "mqtt out",
+        "z": "94f789ea6c2bab70",
+        "name": "Kirim PWM",
+        "topic": "iot/2410020165/aktuator/pwm",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "d496d4327e41f6df",
+        "x": 430,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "ef4e28c4519ec17b",
+        "type": "ui_switch",
+        "z": "94f789ea6c2bab70",
+        "name": "Mode Sistem",
+        "label": "Mode AUTO / MANUAL",
+        "tooltip": "ON = AUTO, OFF = MANUAL",
+        "group": "010a1bd563f0bee8",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "decouple": "false",
+        "topic": "",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "AUTO",
+        "onvalueType": "str",
+        "offvalue": "MANUAL",
+        "offvalueType": "str",
+        "animate": true,
+        "className": "",
+        "x": 170,
+        "y": 460,
+        "wires": [
+            [
+                "ad36c30582d52cc1"
+            ]
+        ]
+    },
+    {
+        "id": "ad36c30582d52cc1",
+        "type": "function",
+        "z": "94f789ea6c2bab70",
+        "name": "Simpan Mode",
+        "func": "let mode = String(msg.payload);\nflow.set('mode', mode);\nmsg.payload = mode;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "flow.set('mode','AUTO');",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 460,
+        "wires": [
+            [
+                "2e73aff70cd501dc",
+                "e09d4a474f63beb7"
+            ]
+        ]
+    },
+    {
+        "id": "2e73aff70cd501dc",
+        "type": "mqtt out",
+        "z": "94f789ea6c2bab70",
+        "name": "Kirim Mode",
+        "topic": "iot/2410020165/mode",
+        "qos": "",
+        "retain": "true",
+        "broker": "d496d4327e41f6df",
+        "x": 650,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "e09d4a474f63beb7",
+        "type": "ui_text",
+        "z": "94f789ea6c2bab70",
+        "group": "730b46357243fec5",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "name": "Status Mode",
+        "label": "Mode Sistem",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 650,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "c3bc92515d30aff4",
+        "type": "ui_switch",
+        "z": "94f789ea6c2bab70",
+        "name": "Kontrol Buzzer",
+        "label": "Buzzer ON / OFF (MANUAL)",
+        "tooltip": "Gunakan pada mode MANUAL",
+        "group": "010a1bd563f0bee8",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "decouple": "false",
+        "topic": "",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "animate": true,
+        "className": "",
+        "x": 190,
+        "y": 580,
+        "wires": [
+            [
+                "f2cd6f878167e70c"
+            ]
+        ]
+    },
+    {
+        "id": "f2cd6f878167e70c",
+        "type": "mqtt out",
+        "z": "94f789ea6c2bab70",
+        "name": "Kirim Buzzer",
+        "topic": "iot/2410020165/aktuator/buzzer",
+        "qos": "",
+        "retain": "",
+        "broker": "d496d4327e41f6df",
+        "x": 440,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "1b2001e231a4094c",
+        "type": "ui_slider",
+        "z": "94f789ea6c2bab70",
+        "name": "Kontrol Servo",
+        "label": "Sudut Servo",
+        "tooltip": "0 sampai 180 derajat, mode MANUAL",
+        "group": "010a1bd563f0bee8",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "",
+        "topicType": "str",
+        "min": 0,
+        "max": 180,
+        "step": 1,
+        "className": "",
+        "x": 170,
+        "y": 640,
+        "wires": [
+            [
+                "563d260909670c4b"
+            ]
+        ]
+    },
+    {
+        "id": "563d260909670c4b",
+        "type": "mqtt out",
+        "z": "94f789ea6c2bab70",
+        "name": "Kirim Servo",
+        "topic": "iot/2410020165/aktuator/servo",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "d496d4327e41f6df",
+        "x": 430,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "8f4c3305a6cf6440",
+        "type": "mqtt in",
+        "z": "94f789ea6c2bab70",
+        "name": "Status LED ESP32",
+        "topic": "iot/2410020165/status/led",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "d496d4327e41f6df",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 740,
+        "wires": [
+            [
+                "f1ce8563f3683fc9",
+                "9647eaa9795bb7f7"
+            ]
+        ]
+    },
+    {
+        "id": "f1ce8563f3683fc9",
+        "type": "ui_text",
+        "z": "94f789ea6c2bab70",
+        "group": "730b46357243fec5",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "name": "Status LED",
+        "label": "Status LED",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 430,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "9647eaa9795bb7f7",
+        "type": "debug",
+        "z": "94f789ea6c2bab70",
+        "name": "Debug Status",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 430,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "820fd47b1b10aaeb",
+        "type": "mqtt in",
+        "z": "94f789ea6c2bab70",
+        "name": "Alarm dari ESP32",
+        "topic": "iot/2410020165/alarm/suhu",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "d496d4327e41f6df",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 880,
+        "wires": [
+            [
+                "4de7571eaf4f467f"
+            ]
+        ]
+    },
+    {
+        "id": "4de7571eaf4f467f",
+        "type": "ui_text",
+        "z": "94f789ea6c2bab70",
+        "group": "730b46357243fec5",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "name": "Alarm Suhu ESP32",
+        "label": "Alarm dari ESP32",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 430,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "d496d4327e41f6df",
+        "type": "mqtt-broker",
+        "name": "EMQX Public",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "NodeRED-2410020165-FULL",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "fe158ee1a40bc764",
+        "type": "ui_group",
+        "name": "Monitoring Suhu",
+        "tab": "tab_dashboard",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "59754d45b3d3fd13",
+        "type": "ui_group",
+        "name": "Kontrol LED",
+        "tab": "tab_dashboard",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "010a1bd563f0bee8",
+        "type": "ui_group",
+        "name": "Kontrol Lanjutan",
+        "tab": "tab_dashboard",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "730b46357243fec5",
+        "type": "ui_group",
+        "name": "Status Sistem",
+        "tab": "tab_dashboard",
+        "order": 4,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "tab_dashboard",
+        "type": "ui_tab",
+        "name": "IoT Dashboard",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "4c5a15f7fe88e281",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
